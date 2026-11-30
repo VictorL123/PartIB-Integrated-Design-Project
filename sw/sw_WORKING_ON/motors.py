@@ -47,8 +47,8 @@ class Drivetrain:
 
     def drive(self, left_speed, right_speed):
         """Set both wheel speeds (-100..100). Different speeds make it steer."""
-        self.left.set(left_speed)
-        self.right.set(right_speed*LEFT_MOTOR_CORRECTION)
+        self.left.set(left_speed*LEFT_MOTOR_CORRECTION)
+        self.right.set(right_speed)
 
     def stop(self):
         """Both motors off. Always safe to call, even twice."""
