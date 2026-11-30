@@ -116,6 +116,14 @@ def run():
                         robot.navigate.next_move()
                         robot.follower.turn("LEFT", SPIN_SPEED)
 
+                    elif robot.navigate.peek_next_move() == "HALFLEFTTURN":
+                        #Turn forward to the right 90 degrees; steps so must be going forward
+                        robot.follower.step(BASE_SPEED)
+                        reversing = False
+                        print("calling turn from main")
+                        robot.navigate.next_move()
+                        robot.follower.turn("LEFT", SPIN_SPEED, polarity="N")
+
                     elif robot.navigate.peek_next_move() == "RIGHTTURN":
                         #Turn forward to the right 90 degrees; steps so must be going forward
                         robot.follower.step(BASE_SPEED)
