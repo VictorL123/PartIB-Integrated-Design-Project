@@ -1,5 +1,5 @@
 """line_follow.py - the PD controller. One call = one control step."""
-from config import KP, KD, KI, DT, TURN_LEFT_90_MS, TURN_RIGHT_90_MS, SPIN_SPEED, BASE_SPEED, STRAIGHT_BEFORE_TURN, STRAIGHT_BEFORE_HALFSPIN, TURN_180_MS, HALF_TURN_LEFT_TIME, BAY_TURN_L_ON_LINE, BAY_TURN_R_ON_LINE
+from config import *
 from utime import sleep_ms
 # from magnet import read_polarity # for testing, just input polarity
 # what is a control step? where does the line counting happen? what is drive? can drivetrain accommodate changing one wheel?
@@ -88,7 +88,14 @@ class LineFollower:
             self.drive.stop() 
 
 
-    def turn_on_line(self, direction, spin_speed=SPIN_SPEED):
+    def turn_on_line(self, direction, state, spin_speed=SPIN_SPEED, reversing=False):
+        # Go straight before turn
+        if state != "SEARCH":
+            sleep_ms(STRAIGHT_BEFORE_TURN)
+        elif state == "SEARCH":
+            sleep_ms(STRAIGHT_BEFORE_BAY)
+        
+        # Start a turn
         self.drive.spin(direction,spin_speed)
         
         # Get off line
