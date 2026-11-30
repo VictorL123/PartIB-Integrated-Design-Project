@@ -49,7 +49,7 @@ def run():
             sleep_ms(1000)
             
             # Set the route to Left rack low
-            robot.navigate.plan_to("rack_L_low")
+            robot.navigate.plan_to("rack_R_low")
             state = "TRAVEL"
 
         elif state == "TRAVEL":
@@ -115,6 +115,14 @@ def run():
                         print("calling left turn")
                         robot.navigate.next_move()
                         robot.follower.turn("LEFT", SPIN_SPEED)
+
+                    elif robot.navigate.peek_next_move() == "HALFLEFTTURN":
+                        #Turn forward to the right 90 degrees; steps so must be going forward
+                        robot.follower.step(BASE_SPEED)
+                        reversing = False
+                        print("calling turn from main")
+                        robot.navigate.next_move()
+                        robot.follower.turn("LEFT", SPIN_SPEED, polarity="N")
 
                     elif robot.navigate.peek_next_move() == "RIGHTTURN":
                         #Turn forward to the right 90 degrees; steps so must be going forward
@@ -270,8 +278,12 @@ def run():
                         # give up, go to next rack. raise error
                         print("Error: no magnet found in rack, back to first bay")
                         robot.follower.turn(turnin, SPIN_SPEED, reversing=True)
-                        state = "TOFIRSTBAY"                                
+                        state = "TOFIRSTBAY"      
 
+                #Now that you're turned, head back to the junction so that you turn into the next bay and not one over                          
+                while robot.sensors.at_junction() == False:
+                    robot.follower.reverse(BASE_SPEED)
+                
                 robot.follower.step(BASE_SPEED)                
             
         elif state == "APPROACH_PACKAGE":
@@ -313,8 +325,8 @@ def run():
                 elif robot.navigate.location in ("rack_R_low", "rack_L_top"):
                     robot.follower.turn("RIGHT", SPIN_SPEED, reversing=True)
 
-                # while robot.sensors.at_junction() == False:
-                #     robot.follower.reverse(BASE_SPEED)
+                while robot.sensors.at_junction() == False:
+                    robot.follower.reverse(BASE_SPEED)
 
                 print("back to state = SEARCH")
                 state = "SEARCH"
@@ -353,6 +365,7 @@ def run():
                 print("Turning left after bay")
                 robot.follower.step(BASE_SPEED)
                 robot.follower.turn("LEFT", SPIN_SPEED, reversing=True)
+
                 
             # Get to the first bay
             print("state = TOFIRSTBAY")
@@ -362,6 +375,9 @@ def run():
             """This gets back to the first bay"""
             elapsed = ticks_diff(ticks_ms(),t_start)
             robot.lights.amber_flash(elapsed)
+
+            # makeup for when turning, being over the line
+            bay_count -= 1
             
             if robot.sensors.at_junction():
                 if bay_count > 1:
@@ -507,31 +523,33 @@ def run():
               
         elif state == "RECOVER": 
                 #So we have 3 plans we try in order, then if all else fails a manual reset it is...
-                plan = 1 
+                # plan = 1 
 
-                if plan == 1:
-                    #Try in ten small blocks to go back a bit and see if the sensor error goes away
-                    for attempt in range (10):
-                        robot.lights.amber_flash(ticks_ms())
-                        robot.follower.reverse(SLOW_SPEED)
-                        sleep_ms(150)
-                        robot.drive.stop()
-                        sleep_ms(150)
-                        if robot.sensors.error() != None:
-                            return
-                    plan += 1
+                robot.lights.red_on()
+                robot.lights.green_on()
+                # if plan == 1:
+                #     #Try in ten small blocks to go back a bit and see if the sensor error goes away
+                #     for attempt in range (10):
+                #         robot.lights.amber_flash(ticks_ms())
+                #         robot.follower.reverse(SLOW_SPEED)
+                #         sleep_ms(150)
+                #         robot.drive.stop()
+                #         sleep_ms(150)
+                #         if robot.sensors.error() != None:
+                #             return
+                #     plan += 1
 
-                if plan == 2:
-                    #Look around you 90 degrees each way and see if you see anything
-                    robot.follower.turn("LEFT")
-                    robot.follower.turn("180")
-                    plan += 1
+                # if plan == 2:
+                #     #Look around you 90 degrees each way and see if you see anything
+                #     robot.follower.turn("LEFT")
+                #     robot.follower.turn("180")
+                #     plan += 1
                 
-                if plan == 3:
-                    #Go forward with caution, letting us intervene if needed
-                    robot.follower.step(SLOW_SPEED)
-                    sleep_ms(250)
-                    pass
+                # if plan == 3:
+                #     #Go forward with caution, letting us intervene if needed
+                #     robot.follower.step(SLOW_SPEED)
+                #     sleep_ms(250)
+                pass
       
         elif state == "RETURN": 
             print("RETURNING HOME")

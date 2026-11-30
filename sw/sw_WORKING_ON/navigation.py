@@ -9,21 +9,21 @@ Fill ROUTES by walking the table and counting junctions on the line.
 # if not going upwards, i think we need an extra straight?? start off ON middle line (on junction)
 ROUTES = {
     ("START", "rack_L_low"): ["STRAIGHT", "HALFRIGHTTURN", "STRAIGHT", "STRAIGHT"],
-    ("START", "rack_R_low"): ["STRAIGHT", "LEFTTURN", "STRAIGHT", "STRAIGHT"], 
+    ("START", "rack_R_low"): ["STRAIGHT", "HALFLEFTTURN", "STRAIGHT", "STRAIGHT"], 
     ("START", "rack_L_top"): ["WAIT_LIGHTS", "STRAIGHT_RAMP",], 
     ("START", "rack_R_top"): ["WAIT_LIGHTS", "STRAIGHT_RAMP"],
-    ("START", "deposit_L1"): ["STRAIGHT", "RIGHTTURN", "RIGHTTURN"],
-    ("START", "deposit_L2"): ["STRAIGHT", "RIGHTTURN", "STRAIGHT", "RIGHTTURN"],
-    ("START", "deposit_R1"): ["STRAIGHT", "LEFTTURN", "LEFTTURN"],
-    ("START", "deposit_R2"): ["STRAIGHT", "LEFTTURN", "STRAIGHT", "LEFTTURN"],
+    ("START", "deposit_L1"): ["STRAIGHT", "HALFRIGHTTURN", "RIGHTTURN"],
+    ("START", "deposit_L2"): ["STRAIGHT", "HALFRIGHTTURN", "STRAIGHT", "RIGHTTURN"],
+    ("START", "deposit_R1"): ["STRAIGHT", "HALFLEFTTURN", "LEFTTURN"],
+    ("START", "deposit_R2"): ["STRAIGHT", "HALFLEFTTURN", "STRAIGHT", "LEFTTURN"],
     ("START", "START"): [], # this should be fine because it's already at a junction
 
     ("rack_L_low", "deposit_L1"): ["STRAIGHT", "LEFTTURN"], # TODO: need to make sure at end of TOFIRSTBAY isn't at a junction, this doesn't account for that
     ("rack_L_low", "deposit_L2"): ["LEFTTURN"],
-    ("rack_L_low", "START"): ["STRAIGHT", "STRAIGHT", "LEFTTURN", "STRAIGHT"],
+    ("rack_L_low", "START"): ["STRAIGHT", "STRAIGHT", "HALFLEFTTURN", "STRAIGHT"],
     ("rack_R_low", "deposit_R1"): ["STRAIGHT", "RIGHTTURN"],
     ("rack_R_low", "deposit_R2"): ["RIGHTTURN"],
-    ("rack_R_low", "START"): ["STRAIGHT", "STRAIGHT", "RIGHTTURN", "STRAIGHT"],
+    ("rack_R_low", "START"): ["STRAIGHT", "STRAIGHT", "HALFRIGHTTURN", "STRAIGHT"],
     ("rack_L_top", "START"): ["STRAIGHT"], # TODO: where will this finish? we want it to go past outer box line and stop at the centre junction
     ("rack_R_top", "START"): ["STRAIGHT"],
 
@@ -75,7 +75,7 @@ class Route:
                     if destination in ("rack_L_top", "rack_R_top"):
                         print("try to go up")
                         self._plan.extend(["LEFTTURN"])
-                    elif destination in ("rack_R_low"):
+                    elif destination in ("rack_R_low", "deposit_R1", "deposit_R2"):
                         self._plan.extend(["STRAIGHT"])
                         print("right start")
 
@@ -83,7 +83,7 @@ class Route:
                     if destination in ("rack_L_top", "rack_R_top"):
                         print("try to go up")
                         self._plan.extend(["RIGHTTURN"])
-                    elif destination in ("rack_L_low"):
+                    elif destination in ("rack_L_low", "deposit_L1", "deposit_L2"):
                         self._plan.extend(["STRAIGHT"])
                         print("left start")
                 
