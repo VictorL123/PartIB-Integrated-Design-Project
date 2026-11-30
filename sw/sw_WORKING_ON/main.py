@@ -114,7 +114,7 @@ def run():
                         robot.follower.step(BASE_SPEED)
                         print("calling left turn")
                         robot.navigate.next_move()
-                        robot.follower.turn("LEFT", SPIN_SPEED)
+                        robot.follower.turn_on_line("LEFT", SPIN_SPEED)
 
                     elif robot.navigate.peek_next_move() == "HALFLEFTTURN":
                         #Turn forward to the right 90 degrees; steps so must be going forward
@@ -130,7 +130,7 @@ def run():
                         reversing = False
                         print("calling turn from main")
                         robot.navigate.next_move()
-                        robot.follower.turn("RIGHT", SPIN_SPEED)
+                        robot.follower.turn_on_line("RIGHT", SPIN_SPEED)
 
                     elif robot.navigate.peek_next_move() == "HALFRIGHTTURN":
                         #Turn forward to the right 90 degrees; steps so must be going forward
@@ -280,9 +280,9 @@ def run():
                         robot.follower.turn(turnin, SPIN_SPEED, reversing=True)
                         state = "TOFIRSTBAY"      
 
-                #Now that you're turned, head back to the junction so that you turn into the next bay and not one over                          
-                while robot.sensors.at_junction() == False:
-                    robot.follower.reverse(BASE_SPEED)
+                    #Now that you're turned, head back to the junction so that you turn into the next bay and not one over                          
+                    while robot.sensors.at_junction() == False:
+                        robot.follower.reverse(BASE_SPEED)
                 
                 robot.follower.step(BASE_SPEED)                
             
@@ -557,6 +557,8 @@ def run():
             if bay_count > 0:
                 elapsed = ticks_diff(ticks_ms(),t_start)
                 robot.lights.amber_flash(elapsed)
+
+                bay_count -= 1
                 
                 if robot.sensors.at_junction():
                     if bay_count > 1:
