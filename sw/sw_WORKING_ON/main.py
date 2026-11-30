@@ -525,6 +525,8 @@ def run():
                 #So we have 3 plans we try in order, then if all else fails a manual reset it is...
                 # plan = 1 
 
+                robot.lights.red_on()
+                robot.lights.green_on()
                 # if plan == 1:
                 #     #Try in ten small blocks to go back a bit and see if the sensor error goes away
                 #     for attempt in range (10):
@@ -547,7 +549,7 @@ def run():
                 #     #Go forward with caution, letting us intervene if needed
                 #     robot.follower.step(SLOW_SPEED)
                 #     sleep_ms(250)
-                    pass
+                pass
       
         elif state == "RETURN": 
             print("RETURNING HOME")
