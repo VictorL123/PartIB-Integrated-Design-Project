@@ -320,7 +320,7 @@ def run():
                             break                                                    
 
                 
-                robot.follower.step(BASE_SPEED)                
+            robot.follower.step(BASE_SPEED)                
             
         elif state == "APPROACH_PACKAGE":
             elapsed = ticks_diff(ticks_ms(),t_start)

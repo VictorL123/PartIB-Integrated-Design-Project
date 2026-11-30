@@ -101,11 +101,11 @@ class LineFollower:
         if state != "SEARCH":
             t0 = ticks_ms()
             while ((ticks_ms()-t0) < STRAIGHT_BEFORE_TURN):
-                pass
+                self.step(BASE_SPEED)
         elif state == "SEARCH":
             t0 = ticks_ms()
             while ((ticks_ms()-t0) < STRAIGHT_BEFORE_BAY):
-                pass
+                self.step(BASE_SPEED)
         
         # Start a turn
         self.drive.spin(direction,spin_speed)
