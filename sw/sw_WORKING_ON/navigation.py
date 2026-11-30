@@ -32,13 +32,13 @@ ROUTES = {
     ("rack_L_top", "rack_R_top"): ["ABOUTTURN", "REVERSE"], 
 
     # all the routes beginning at deposit will have already been oriented to be in the right direction
-    ("deposit_L1", "START"): ["LEFTTURN", "STRAIGHT"],
+    ("deposit_L1", "START"): ["HALFLEFTTURN", "STRAIGHT"],
     ("deposit_L1", "rack_L_low"): ["STRAIGHT"], # TODO: need to check this works
-    ("deposit_L2", "START"): ["STRAIGHT", "LEFTTURN", "STRAIGHT"],
+    ("deposit_L2", "START"): ["STRAIGHT", "HALFLEFTTURN", "STRAIGHT"],
     ("deposit_L2", "rack_L_low"): [], # TODO: will this work??? if it does, the other empty ones won't.. need fixing
-    ("deposit_R1", "START"): ["RIGHTTURN", "STRAIGHT"],
+    ("deposit_R1", "START"): ["HALFRIGHTTURN", "STRAIGHT"],
     ("deposit_R1", "rack_R_low"): ["STRAIGHT"],
-    ("deposit_R2", "START"): ["STRAIGHT", "RIGHTTURN", "STRAIGHT"],
+    ("deposit_R2", "START"): ["STRAIGHT", "HALFRIGHTTURN", "STRAIGHT"],
     ("deposit_R2", "rack_R_low"): []
 
     # need to ensure it stops at the end
@@ -90,10 +90,10 @@ class Route:
                 elif self.lastlocation in ("rack_L_top", "rack_R_top"):
                     if destination in ("rack_L_low", "deposit_L1", "deposit_L2"):
                         print("right start")
-                        self._plan.extend(["RIGHTTURN"])
+                        self._plan.extend(["HALFRIGHTTURN"])
 
                     elif destination in ("rack_R_low", "deposit_R1", "deposit_R2"):
-                        self._plan.extend(["LEFTTURN"])
+                        self._plan.extend(["HALFLEFTTURN"])
 
             # orientation is variable at depos (reversing out)
             if self.location in ("deposit_L1", "deposit_L2"):
