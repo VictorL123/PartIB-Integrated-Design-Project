@@ -15,5 +15,4 @@ def start_pressed(stop_button):
     return True
 
 def stop_pressed(stop_button):
-    """TODO: the stop must work from ANY state."""
     return stop_button.value() == 0

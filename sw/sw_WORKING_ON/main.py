@@ -72,7 +72,13 @@ def run():
                         robot.navigate.next_move()
                         print("calling straight")
                         robot.follower.step(BASE_SPEED)
-                        sleep_ms(400)
+                        t0 = ticks_ms()
+                        while ((ticks_ms()-t0) < 400):
+                            robot.lights.amber_flash(ticks_ms())
+                            robot.follower.step(BASE_SPEED)
+                            if (stop_pressed(stop_button) == True):
+                                state = "DONE"
+                                break                            
 
                     elif robot.navigate.peek_next_move() == "STRAIGHT_RAMP":
                         # This is trying to eliminate the issue of the line sensors getting too close or far from the ground
@@ -85,6 +91,9 @@ def run():
                             #Flash LEDs on while in the loop
                             robot.lights.amber_flash(ticks_ms())
                             robot.follower.step(RAMP_SPEED)
+                            if (stop_pressed(stop_button) == True):
+                                state = "DONE"
+                                break                                                        
                         print("ramp complete :)")
 
                     elif robot.navigate.peek_next_move() == "DOWN_RAMP":
@@ -96,6 +105,9 @@ def run():
                             #Flash LEDs on while in the loop
                             robot.lights.amber_flash(ticks_ms())
                             robot.follower.step(BASE_SPEED)
+                            if (stop_pressed(stop_button) == True):
+                                state = "DONE"
+                                break                            
                         print("back at the bottom now hehe")
 
                     elif robot.navigate.peek_next_move() == "STRAIGHT1S":
@@ -107,6 +119,9 @@ def run():
                             #Flash LEDs on while in the loop
                             robot.lights.amber_flash(ticks_ms())
                             robot.follower.step(BASE_SPEED)
+                            if (stop_pressed(stop_button) == True):
+                                state = "DONE"
+                                break                            
                         robot.follower.turn("180", SPIN_SPEED)
 
                     elif robot.navigate.peek_next_move() == "LEFTTURN":
@@ -130,7 +145,7 @@ def run():
                         reversing = False
                         print("calling turn from main")
                         robot.navigate.next_move()
-                        robot.follower.turn_on_line("RIGHT", state,SPIN_SPEED)
+                        robot.follower.turn_on_line("RIGHT", state, SPIN_SPEED)
 
                     elif robot.navigate.peek_next_move() == "HALFRIGHTTURN":
                         #Turn forward to the right 90 degrees; steps so must be going forward
@@ -154,23 +169,34 @@ def run():
                             #Flash LEDs on while in the loop
                             robot.lights.amber_flash(ticks_ms())
                             result = wait_for_green()
+                            if (stop_pressed(stop_button) == True):
+                                state = "DONE"
+                                break                            
                         print("lights out and away we go!")
                        
                     elif robot.navigate.peek_next_move() == "REVERSERIGHTTURN":
                         robot.navigate.next_move()
                         print("calling turn from main")
-                        robot.follower.turn("RIGHT", SPIN_SPEED, reversing=True)
+                        robot.follower.step(BASE_SPEED)
+                        robot.follower.turn_on_line("RIGHT", state, SPIN_SPEED, reversing=True)
 
                     elif robot.navigate.peek_next_move() == "REVERSELEFTTURN":
                         robot.navigate.next_move()
                         print("calling turn from main")
-                        robot.follower.turn("LEFT", SPIN_SPEED, reversing=True)
+                        robot.follower.step(BASE_SPEED)
+                        robot.follower.turn_on_line("LEFT", state, SPIN_SPEED, reversing=True)
                         
                     elif robot.navigate.peek_next_move() == "REVERSE":
                         print("reversing!!!")
                         reversing = True
                         robot.follower.reverse(BASE_SPEED) # using stepreverse not reverse - unsure
-                        sleep_ms(250)
+                        t0 = ticks_ms()
+                        while ((ticks_ms()-t0) < 250):
+                            robot.lights.amber_flash(ticks_ms())
+                            robot.follower.step(BASE_SPEED)
+                            if (stop_pressed(stop_button) == True):
+                                state = "DONE"
+                                break                            
                         robot.navigate.next_move()
 
                     elif robot.navigate.peek_next_move() == "STOP":
@@ -178,7 +204,11 @@ def run():
                         print("stopping")
                         t0 = ticks_ms()
                         while ticks_diff(ticks_ms(), t0) < 200:
+                            robot.lights.amber_flash(ticks_ms())
                             robot.follower.step(BASE_SPEED)
+                            if (stop_pressed(stop_button) == True):
+                                state = "DONE"
+                                break                            
                         robot.drive.stop()
                         state = "DONE"
 
@@ -224,13 +254,6 @@ def run():
             elif robot.navigate.location in ("rack_R_low", "rack_L_top"):
                 turnin = "LEFT"
                 turnout = "RIGHT"
-                
-            # It was doing random reverses so i dont think this bit works - not sure tho?    
-                
-            # if bay_count > 0:
-            #     if robot.sensors.at_junction() != True:
-            #         robot.follower.stepreverse(BASE_SPEED)
-            #     sleep_ms(250)
                     
             # same code for both sides
             if robot.sensors.at_junction():
@@ -253,7 +276,11 @@ def run():
                 # Drive until should detect package
                 t0 = ticks_ms()
                 while ticks_diff(ticks_ms(), t0) < STRAIGHT_TIME_SEARCH:
+                    robot.lights.amber_flash(ticks_ms())
                     robot.follower.step(BASE_SPEED)
+                    if (stop_pressed(stop_button) == True):
+                        state = "DONE"
+                        break                            
                 robot.drive.stop()
                 
                 if robot.distance.package_there():
@@ -264,7 +291,11 @@ def run():
                     
                     # Reverse until at the line
                     while robot.sensors.at_junction() == False:
+                        robot.lights.amber_flash(ticks_ms())
                         robot.follower.reverse(BASE_SPEED)
+                        if (stop_pressed(stop_button) == True):
+                            state = "DONE"
+                            break                            
                     print("Reverse finished")
                     if timeup:
                         print("state = RETURN")
@@ -282,7 +313,12 @@ def run():
 
                     #Now that you're turned, head back to the junction so that you turn into the next bay and not one over                          
                     while robot.sensors.at_junction() == False:
+                        robot.lights.amber_flash(ticks_ms())
                         robot.follower.reverse(BASE_SPEED)
+                        if (stop_pressed(stop_button) == True):
+                            state = "DONE"
+                            break                                                    
+
                 
                 robot.follower.step(BASE_SPEED)                
             
@@ -298,7 +334,11 @@ def run():
             #     print("Driving towards package")
             #     t0 = ticks_ms()
             while robot.sensors.off_line() == False:
+                robot.lights.amber_flash(ticks_ms())
                 robot.follower.step(EXTRA_SLOW_SPEED)
+                if (stop_pressed(stop_button) == True):
+                    state = "DONE"
+                    break                                            
             robot.drive.stop()
             
             # Check polarity of box
@@ -314,19 +354,31 @@ def run():
                 t0 = ticks_ms()
                 print("Polarity is nothing")
                 while ticks_diff(ticks_ms(), t0) < FORWARD_BEFORE_GRAB:
+                    robot.lights.amber_flash(ticks_ms())
                     robot.follower.reverse(EXTRA_SLOW_SPEED)
+                    if (stop_pressed(stop_button) == True):
+                        state = "DONE"
+                        break                            
                 while robot.sensors.at_junction() == False:
+                    robot.lights.amber_flash(ticks_ms())
                     robot.follower.reverse(BASE_SPEED)
+                    if (stop_pressed(stop_button) == True):
+                        state = "DONE"
+                        break                            
 
                 # Turn back into straight
                 robot.follower.step(BASE_SPEED)
                 if robot.navigate.location in ("rack_L_low", "rack_R_top"):
-                    robot.follower.turn("LEFT", SPIN_SPEED, reversing=True)
+                    robot.follower.turn_on_line("LEFT", state, SPIN_SPEED, reversing=True)
                 elif robot.navigate.location in ("rack_R_low", "rack_L_top"):
-                    robot.follower.turn("RIGHT", SPIN_SPEED, reversing=True)
+                    robot.follower.turn_on_line("RIGHT", state, SPIN_SPEED, reversing=True)
 
                 while robot.sensors.at_junction() == False:
+                    robot.lights.amber_flash(ticks_ms())
                     robot.follower.reverse(BASE_SPEED)
+                    if (stop_pressed(stop_button) == True):
+                        state = "DONE"
+                        break                            
 
                 print("back to state = SEARCH")
                 state = "SEARCH"
@@ -350,10 +402,18 @@ def run():
             sleep_ms(300)
             
             while ticks_diff(ticks_ms(), t0) < FORWARD_BEFORE_GRAB:
+                robot.lights.amber_flash(ticks_ms())
                 robot.follower.reverse(EXTRA_SLOW_SPEED)
+                if (stop_pressed(stop_button) == True):
+                    state = "DONE"
+                    break                            
             
             while robot.sensors.at_junction() == False:
+                robot.lights.amber_flash(ticks_ms())
                 robot.follower.reverse(BASE_SPEED)
+                if (stop_pressed(stop_button) == True):
+                    state = "DONE"
+                    break
             
             # Turn back into straight
             if robot.navigate.location == "rack_L_low":
@@ -369,6 +429,8 @@ def run():
                 
             # Get to the first bay
             print("state = TOFIRSTBAY")
+            # makeup for when turning, being over the line
+            bay_count -= 1
             state = "TOFIRSTBAY"
     
         elif state == "TOFIRSTBAY":
@@ -376,19 +438,31 @@ def run():
             elapsed = ticks_diff(ticks_ms(),t_start)
             robot.lights.amber_flash(elapsed)
 
-            # makeup for when turning, being over the line
-            bay_count -= 1
+            
             
             if robot.sensors.at_junction():
                 if bay_count > 1:
                     bay_count -= 1
-                    print("calling straight")
-                    robot.follower.step(BASE_SPEED)
-                    sleep_ms(250)
+                    print(f"calling straight, baycount = {bay_count}")
+                    t0 = ticks_ms()
+                    while ((ticks_ms()-t0) < 250):
+                        robot.lights.amber_flash(ticks_ms())
+                        robot.follower.step(BASE_SPEED)
+                        if (stop_pressed(stop_button) == True):
+                            state = "DONE"
+                            break
                 else:
                     # reached last bay
                     print("end of rack")
                     bay_count -= 1
+                    robot.follower.step(BASE_SPEED)
+                    t0 = ticks_ms()
+                    while ((ticks_ms()-t0) < 250):
+                        robot.lights.amber_flash(ticks_ms())
+                        robot.follower.step(BASE_SPEED)
+                        if (stop_pressed(stop_button) == True):
+                            state = "DONE"
+                            break
 
                     if timeup:
                         print("state = RETURN")
@@ -472,7 +546,11 @@ def run():
             table[robot.navigate.location] = "FULL"
             
             while robot.sensors.at_junction() == False:
+                robot.lights.amber_flash(ticks_ms())
                 robot.follower.step(BASE_SPEED) 
+                if (stop_pressed(stop_button) == True):
+                    state = "DONE"
+                    break
                 
             robot.drive.stop()
             sleep_ms(300)    
@@ -490,9 +568,17 @@ def run():
             t0 = ticks_ms()
             # Get out of depot
             while ticks_diff(ticks_ms(), t0) < BACK_AFTER_DELIVER:
+                robot.lights.amber_flash(ticks_ms())
                 robot.follower.reverse(EXTRA_SLOW_SPEED) 
+                if (stop_pressed(stop_button) == True):
+                    state = "DONE"
+                    break
             while robot.sensors.at_junction() == False:
+                robot.lights.amber_flash(ticks_ms())
                 robot.follower.reverse(BASE_SPEED)
+                if (stop_pressed(stop_button) == True):
+                    state = "DONE"
+                    break
 
 
             if timeup:
@@ -558,14 +644,20 @@ def run():
                 elapsed = ticks_diff(ticks_ms(),t_start)
                 robot.lights.amber_flash(elapsed)
 
-                bay_count -= 1
+                bay_count -= 1 # TODO: THIS CANT HAPPEN EVERY RUN THRU
                 
                 if robot.sensors.at_junction():
                     if bay_count > 1:
                         bay_count -= 1
                         print("calling straight")
                         robot.follower.step(BASE_SPEED)
-                        sleep_ms(250)
+                        t0 = ticks_ms()
+                        while ((ticks_ms()-t0) < 250):
+                            robot.lights.amber_flash(ticks_ms())
+                            robot.follower.step(BASE_SPEED)
+                            if (stop_pressed(stop_button) == True):
+                                state = "DONE"
+                                break
                     else:
                         # reached last bay
                         print("end of rack")
@@ -583,9 +675,13 @@ def run():
             robot.grabber.lower_to_ground()
             robot.grabber.close()
             
-
-        sleep_ms(5)
         t0 = ticks_ms()
+        while ((ticks_ms()-t0) < 5):
+            robot.lights.amber_flash(ticks_ms())
+            if (stop_pressed(stop_button) == True):
+                state = "DONE"
+                break
+        # t0 = ticks_ms()
         # finetune: only if 2 boxes are delivered, 
         # when 15s left
         # if ticks_diff(t_start, t0) > 255000:

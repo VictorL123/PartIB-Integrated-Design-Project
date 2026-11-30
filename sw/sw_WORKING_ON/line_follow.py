@@ -1,6 +1,6 @@
 """line_follow.py - the PD controller. One call = one control step."""
 from config import *
-from utime import sleep_ms
+from utime import sleep_ms, ticks_ms
 # from magnet import read_polarity # for testing, just input polarity
 # what is a control step? where does the line counting happen? what is drive? can drivetrain accommodate changing one wheel?
 
@@ -69,11 +69,15 @@ class LineFollower:
         if polarity == None:
             if direction != "180" and reversing == False:
                 # self.drive(BASE_SPEED, BASE_SPEED)
-                sleep_ms(STRAIGHT_BEFORE_TURN)
+                t0 = ticks_ms()
+                while ((ticks_ms()-t0) < STRAIGHT_BEFORE_TURN):
+                    pass
                 print("after going straight")
             elif direction != "180" and reversing == True:
                 # self.drive(BASE_SPEED, BASE_SPEED)
-                sleep_ms(STRAIGHT_BEFORE_TURN+50)            # TODO: needs calibrating - value is equivalent of thickness of the line
+                t0 = ticks_ms()
+                while ((ticks_ms()-t0) < STRAIGHT_BEFORE_TURN + 50):
+                    pass           # TODO: needs calibrating - value is equivalent of thickness of the line
                 print("after going straight")
             print("turning")
             self.drive.spin(direction, spin_speed)
@@ -81,28 +85,40 @@ class LineFollower:
             self.drive.stop()                # without this the robot never stops turning
         else:
             if direction != "180":
-                sleep_ms(STRAIGHT_BEFORE_HALFSPIN) # 0 s straight before turn for now # TODO: calibrate
+                t0 = ticks_ms()
+                while ((ticks_ms()-t0) < STRAIGHT_BEFORE_HALFSPIN):
+                    pass # 0 s straight before turn for now # TODO: calibrate
             print("turning halfspin")
             self.drive.halfspin(direction, spin_speed)
-            sleep_ms(HALF_TURN_LEFT_TIME)
+            t0 = ticks_ms()
+            while ((ticks_ms()-t0) < HALF_TURN_LEFT_TIME):
+                pass
             self.drive.stop() 
 
 
     def turn_on_line(self, direction, state, spin_speed=SPIN_SPEED, reversing=False):
         # Go straight before turn
         if state != "SEARCH":
-            sleep_ms(STRAIGHT_BEFORE_TURN)
+            t0 = ticks_ms()
+            while ((ticks_ms()-t0) < STRAIGHT_BEFORE_TURN):
+                pass
         elif state == "SEARCH":
-            sleep_ms(STRAIGHT_BEFORE_BAY)
+            t0 = ticks_ms()
+            while ((ticks_ms()-t0) < STRAIGHT_BEFORE_BAY):
+                pass
         
         # Start a turn
         self.drive.spin(direction,spin_speed)
         
         # Get off line
         if direction == "LEFT":
-            sleep_ms(BAY_TURN_L_ON_LINE)
+            t0 = ticks_ms()
+            while ((ticks_ms()-t0) < BAY_TURN_L_ON_LINE):
+                pass
         elif direction == "RIGHT":
-            sleep_ms(BAY_TURN_R_ON_LINE)
+            t0 = ticks_ms()
+            while ((ticks_ms()-t0) < BAY_TURN_R_ON_LINE):
+                pass
 
         while self.sensors.centre_on_line() == False:
             self.drive.spin(direction, spin_speed)
