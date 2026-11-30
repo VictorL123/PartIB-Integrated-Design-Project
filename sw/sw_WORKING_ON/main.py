@@ -114,7 +114,7 @@ def run():
                         robot.follower.step(BASE_SPEED)
                         print("calling left turn")
                         robot.navigate.next_move()
-                        robot.follower.turn_on_line("LEFT", SPIN_SPEED)
+                        robot.follower.turn_on_line("LEFT",state, SPIN_SPEED)
 
                     elif robot.navigate.peek_next_move() == "HALFLEFTTURN":
                         #Turn forward to the right 90 degrees; steps so must be going forward
@@ -130,7 +130,7 @@ def run():
                         reversing = False
                         print("calling turn from main")
                         robot.navigate.next_move()
-                        robot.follower.turn_on_line("RIGHT", SPIN_SPEED)
+                        robot.follower.turn_on_line("RIGHT", state,SPIN_SPEED)
 
                     elif robot.navigate.peek_next_move() == "HALFRIGHTTURN":
                         #Turn forward to the right 90 degrees; steps so must be going forward
@@ -241,7 +241,7 @@ def run():
                 
                 # Turn into first bay
                 robot.follower.step(BASE_SPEED)
-                robot.follower.turn(turnin, SPIN_SPEED)
+                robot.follower.turn_on_line(turnin, state, SPIN_SPEED)
                 print(f"calling {turnin} turn")
                 
                 # Raise grabber to correct level
@@ -273,11 +273,11 @@ def run():
                         # keep going to search next bay
                         print("Turning into next bay")
                         robot.follower.step(BASE_SPEED)
-                        robot.follower.turn(turnout, SPIN_SPEED, reversing=True)
+                        robot.follower.turn_on_line(turnout, state, SPIN_SPEED, reversing=True)
                     else: 
                         # give up, go to next rack. raise error
                         print("Error: no magnet found in rack, back to first bay")
-                        robot.follower.turn(turnin, SPIN_SPEED, reversing=True)
+                        robot.follower.turn_on_line(turnin, state, SPIN_SPEED, reversing=True)
                         state = "TOFIRSTBAY"      
 
                     #Now that you're turned, head back to the junction so that you turn into the next bay and not one over                          
@@ -541,8 +541,8 @@ def run():
 
                 # if plan == 2:
                 #     #Look around you 90 degrees each way and see if you see anything
-                #     robot.follower.turn("LEFT")
-                #     robot.follower.turn("180")
+                #     robot.follower.turn_on_line("LEFT")
+                #     robot.follower.turn_on_line("180")
                 #     plan += 1
                 
                 # if plan == 3:
