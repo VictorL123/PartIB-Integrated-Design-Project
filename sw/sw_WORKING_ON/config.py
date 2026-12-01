@@ -34,39 +34,39 @@ LED_OFF_VALUE = 0
 
 # ---------------- TUNING FOR LINE SENSING ----------------
 DT = 1.5
-KP = 12                   # steer harder the further the line is off-centre
-KD = 5                    # damps oscillation; raise after KP is tuned
-KI = 0
+KP = 16                   # steer harder the further the line is off-centre
+KD = 8                    # damps oscillation; raise after KP is tuned
+KI = 2
 
 # ---------------- SPEEDS FOR THE MOTOR AND SERVO ----------------
 
-BASE_SPEED = 80           # 0-100
-RAMP_SPEED = 90           #Bonus speed to get up the damn ramp
-SLOW_SPEED = 30           # approaching packages / ramp
-EXTRA_SLOW_SPEED = 45     # Reversing away from / going right up to packages  
-SEARCH_SPEED = 30         # pivot speed when the line is lost
-SPIN_SPEED = 50
+BASE_SPEED = 100           # 0-100
+RAMP_SPEED = 100           #Bonus speed to get up the damn ramp
+SLOW_SPEED = 45           # approaching packages / ramp
+EXTRA_SLOW_SPEED = 55     # Reversing away from / going right up to packages  
+SEARCH_SPEED = 50         # pivot speed when the line is lost
+SPIN_SPEED = 70
 
 # ---------------- TIMINGS FOR; ----------------
 
 #Turning
 LEFT_MOTOR_CORRECTION = 0.97
-TURN_LEFT_90_MS = 2100
-TURN_RIGHT_90_MS = 2700
+TURN_LEFT_90_MS = 1800
+TURN_RIGHT_90_MS = 2500
 TURN_180_MS = 4000
 HALF_TURN_LEFT_TIME = 1400
-BAY_TURN_L_ON_LINE = 1650
-BAY_TURN_R_ON_LINE = 2200
+BAY_TURN_L_ON_LINE = 1000
+BAY_TURN_R_ON_LINE = 1000
 
 #Going straight for a time
-STRAIGHT_BEFORE_BAY = 850
-STRAIGHT_BEFORE_TURN = 750
-STRAIGHT_BEFORE_HALFSPIN = 400 # for now
-STRAIGHT_TIME_DEPOT = 1100
-STRAIGHT_TIME_BAY = 3500
-STRAIGHT_TIME_SEARCH = 1700
-RAMP_CLOCK_UP = 9000 
-RAMP_CLOCK_DOWN = 9000 
+STRAIGHT_BEFORE_BAY = 450
+STRAIGHT_BEFORE_TURN = 550
+STRAIGHT_BEFORE_HALFSPIN = 200 # for now
+STRAIGHT_TIME_DEPOT = 850
+STRAIGHT_TIME_BAY = 2500
+STRAIGHT_TIME_SEARCH = 1400
+RAMP_CLOCK_UP = 8000 
+RAMP_CLOCK_DOWN = 8000 
 
 #Grabbing times
 WAIT_TIME = 3000
@@ -90,7 +90,7 @@ VER_TOP_ANGLE = 80
 HOR_OPEN_ANGLE = 75
 HOR_CLOSED_ANGLE = 6
 
-HOR_SPEED_DEG_S = 40
+HOR_SPEED_DEG_S = 50
 VER_SPEED_DEG_S = 30
 
 # ---------------- CONSTANTS FOR INTERFACING WITH SENSOR DATA ----------------

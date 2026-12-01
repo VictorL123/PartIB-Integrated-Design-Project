@@ -423,18 +423,21 @@ def run(t_start):
             if robot.navigate.location == "rack_L_low":
                 print("Turning right after bay")
                 robot.follower.step(BASE_SPEED)
-                robot.follower.turn("RIGHT", SPIN_SPEED, reversing=True)
+                robot.follower.turn_on_line("RIGHT", SPIN_SPEED, reversing=True)
 
             elif robot.navigate.location in ("rack_R_low", "rack_L_top"):
                 print("Turning left after bay")
                 robot.follower.step(BASE_SPEED)
-                robot.follower.turn("LEFT", SPIN_SPEED, reversing=True)
+                robot.follower.turn_on_line("LEFT", SPIN_SPEED, reversing=True)
 
                 
             # Get to the first bay
             print("state = TOFIRSTBAY")
             # makeup for when turning, being over the line
-            bay_count -= 1
+            if bay_count == 1:
+                bay_count -= 1
+            else:
+                bay_count -= 2
             state = "TOFIRSTBAY"
     
         elif state == "TOFIRSTBAY":
