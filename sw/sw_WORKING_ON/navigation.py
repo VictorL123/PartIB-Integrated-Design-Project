@@ -8,14 +8,14 @@ Fill ROUTES by walking the table and counting junctions on the line.
 # assume routes from depos start in right direction
 # if not going upwards, i think we need an extra straight?? start off ON middle line (on junction)
 ROUTES = {
-    ("START", "rack_L_low"): ["STRAIGHT", "HALFRIGHTTURN", "STRAIGHT", "STRAIGHT"],
-    ("START", "rack_R_low"): ["STRAIGHT", "HALFLEFTTURN", "STRAIGHT", "STRAIGHT"], 
+    ("START", "rack_L_low"): ["HALFRIGHTTURN", "STRAIGHT", "STRAIGHT"],
+    ("START", "rack_R_low"): ["HALFLEFTTURN", "STRAIGHT", "STRAIGHT"], 
     ("START", "rack_L_top"): ["WAIT_LIGHTS", "STRAIGHT_RAMP",], 
     ("START", "rack_R_top"): ["WAIT_LIGHTS", "STRAIGHT_RAMP"],
-    ("START", "deposit_L1"): ["STRAIGHT", "HALFRIGHTTURN", "RIGHTTURN"],
-    ("START", "deposit_L2"): ["STRAIGHT", "HALFRIGHTTURN", "STRAIGHT", "RIGHTTURN"],
-    ("START", "deposit_R1"): ["STRAIGHT", "HALFLEFTTURN", "LEFTTURN"],
-    ("START", "deposit_R2"): ["STRAIGHT", "HALFLEFTTURN", "STRAIGHT", "LEFTTURN"],
+    ("START", "deposit_L1"): ["HALFRIGHTTURN", "RIGHTTURN"],
+    ("START", "deposit_L2"): ["HALFRIGHTTURN", "STRAIGHT", "RIGHTTURN"],
+    ("START", "deposit_R1"): ["HALFLEFTTURN", "LEFTTURN"],
+    ("START", "deposit_R2"): ["HALFLEFTTURN", "STRAIGHT", "LEFTTURN"],
     ("START", "START"): [], # this should be fine because it's already at a junction
 
     ("rack_L_low", "deposit_L1"): ["STRAIGHT", "LEFTTURN"], # TODO: need to make sure at end of TOFIRSTBAY isn't at a junction, this doesn't account for that
@@ -71,20 +71,27 @@ class Route:
         else:
             #orientation is variable at "START"
             if self.location == "START":
+                # if at start, need extra straight: moved here since not used when halfturning at start
+                if self.lastlocation == "START":
+                    if destination in ("rack_L_top", "rack_R_top"):
+                        pass
+                    else:
+                        self._plan.extend(["STRAIGHT"])
+                        
                 if self.lastlocation in ("rack_L_low", "deposit_L1", "deposit_L2"):
                     if destination in ("rack_L_top", "rack_R_top"):
                         print("try to go up")
-                        self._plan.extend(["LEFTTURN"])
+                        self._plan.extend(["LEFTTURN"]) # cannot be a half, must wait at lights
                     elif destination in ("rack_R_low", "deposit_R1", "deposit_R2"):
-                        self._plan.extend(["STRAIGHT"])
+                        self._plan.extend(["STRAIGHT"], ["STRAIGHT"])
                         print("right start")
 
                 elif self.lastlocation in ("rack_R_low", "deposit_R1", "deposit_R2"):
                     if destination in ("rack_L_top", "rack_R_top"):
                         print("try to go up")
-                        self._plan.extend(["RIGHTTURN"])
+                        self._plan.extend(["RIGHTTURN"]) # cannot be a half, must wait at lights
                     elif destination in ("rack_L_low", "deposit_L1", "deposit_L2"):
-                        self._plan.extend(["STRAIGHT"])
+                        self._plan.extend(["STRAIGHT"], ["STRAIGHT"])
                         print("left start")
                 
                 elif self.lastlocation in ("rack_L_top", "rack_R_top"):
@@ -152,5 +159,3 @@ class Route:
 
     # def depos_remaining(self):
     #     """TODO: track which depos have been filled."""
-
-

@@ -50,7 +50,7 @@ def run(t_start):
             sleep_ms(1000)
             
             # Set the route to Left rack low
-            robot.navigate.plan_to("rack_L_low")
+            robot.navigate.plan_to("rack_L_top")
             state = "TRAVEL"
 
         elif state == "TRAVEL":
@@ -74,7 +74,7 @@ def run(t_start):
                         print("calling straight")
                         robot.follower.step(BASE_SPEED)
                         t0 = ticks_ms()
-                        while ((ticks_ms()-t0) < 400):
+                        while ((ticks_ms()-t0) < 250):
                             robot.lights.amber_flash(ticks_ms())
                             robot.follower.step(BASE_SPEED)
                             if (stop_pressed(stop_button) == True):
@@ -459,40 +459,29 @@ def run(t_start):
             robot.lights.amber_flash(elapsed)
 
             
-            
-            if robot.sensors.at_junction():
-                if bay_count > 0:
-                    bay_count -= 1
-                    print(f"calling straight, baycount = {bay_count}")
-                    t0 = ticks_ms()
-                    while ((ticks_ms()-t0) < 250):
-                        robot.lights.amber_flash(ticks_ms())
-                        robot.follower.step(BASE_SPEED)
-                        if (stop_pressed(stop_button) == True):
-                            state = "DONE"
-                            break
-                else:
-                    # reached last bay
-                    print("end of rack")
-                    robot.follower.step(BASE_SPEED)
-                    t0 = ticks_ms()
-                    while ((ticks_ms()-t0) < 250):
-                        robot.lights.amber_flash(ticks_ms())
-                        robot.follower.step(BASE_SPEED)
-                        if (stop_pressed(stop_button) == True):
-                            state = "DONE"
-                            break
+            if bay_count == 0:
+                # this will be if agv is ON bay 2 or bay 1 (the line sensors will be over the edge)
+                print("end of rack")
+                robot.follower.step(BASE_SPEED) # TODO: I'm worried about the robot going so much faster down the ramp: will half spin still work
+                t0 = ticks_ms()
+                while ((ticks_ms()-t0) < 250):
+                    robot.lights.amber_flash(ticks_ms())
+                    robot.follower.step(BASE_SPEED) 
+                    if (stop_pressed(stop_button) == True):
+                        state = "DONE"
+                        break
 
-                    if timeup:
-                        print("state = RETURN")
-                        state = "RETURN"
-                    
-                    if polarity == None: # if not holding box
+                if timeup:
+                    state = "RETURN"
+                
+                if polarity == None: # if not holding box
+                    if time_deliver_up == False:
                         #need to load route for next rack
                         for i in range(5, 9):
                             # cycle through the first dictionary entries for racks
                             # not looking at where is next closest!!
                             val = list(table.values())[i]
+                            planned = False # to reset
                             if val == "UNSEARCHED":
                                 robot.navigate.plan_to(list(table)[i])
                                 print(f"planning route to {list(table)[i]}")
@@ -503,56 +492,70 @@ def run(t_start):
                             if planned == False:
                                 # have to use planned variable as some routes (eg from top left rack to top right) are empty
                                 print("error, all racks searched")
-                                table["rack_L_low"], table["rack_L_top"], table["rack_R_low"], table["rack_R_top"] = "UNSEARCHED"
+                                table["rack_L_low"], table["rack_L_top"], table["rack_R_low"], table["rack_R_top"] = "UNSEARCHED", "UNSEARCHED", "UNSEARCHED", "UNSEARCHED"
                                 table["cycles"] += 1
                                 robot.navigate.plan_to("rack_L_top")
-                            
-                            planned = False # to reset
 
-                    else: # so it is carrying a box
-                        # assuming there will only be 2 boxes of the same polarity on the table at any time
-                        if polarity == "N":
-                            if robot.navigate.location != "rack_L_low" and time_deliver_up: # giving it 45s to deliver and get back
-                                if robot.navigate.location == "rack_R_low": # just worth putting in wrong box, and getting back to home
-                                    if table["deposit_R2"] == "EMPTY":
-                                        print("maximise points: planning to deposit_R2")
-                                        robot.navigate.plan_to("deposit_R2")
-                                    elif table["deposit_R1"] == "EMPTY":
-                                        print("planning to deposit_R1")
-                                        robot.navigate.plan_to("deposit_R1")
-                                else:
-                                    state = "RETURN" # only if no closest good depot
+                    else: # no time to go get another box, just go back home
+                        print("no time to go get another box")
+                        state = "RETURN"
 
-                            else: # enough time left to do properly
-                                if table["deposit_L2"] == "EMPTY":
-                                    print("planning to deposit_L2")
-                                    robot.navigate.plan_to("deposit_L2")
-                                else:
-                                    print("planning to deposit_L1")
-                                    robot.navigate.plan_to("deposit_L1")
-
-                        if polarity == "S":
-                            if robot.navigate.location != "rack_R_low" and time_deliver_up:
-                                if robot.navigate.location == "rack_L_low": # just worth putting in wrong box, and getting back to home
-                                    if table["deposit_L2"] == "EMPTY":
-                                        print("maximise points: planning to deposit_L2")
-                                        robot.navigate.plan_to("deposit_L2")
-                                    elif table["deposit_L1"] == "EMPTY":
-                                        print("planning to deposit_L1")
-                                        robot.navigate.plan_to("deposit_L1")
-                                else:
-                                    state = "RETURN"
-
-                            else: # do properly
+                else: # so it is carrying a box
+                    # assuming there will only be 2 boxes of the same polarity on the table at any time
+                    if polarity == "N":
+                        if robot.navigate.location != "rack_L_low" and time_deliver_up: # giving it 45s to deliver and get back
+                            if robot.navigate.location == "rack_R_low": # just worth putting in wrong box, and getting back to home
                                 if table["deposit_R2"] == "EMPTY":
-                                    print("planning to deposit_R2")
+                                    print("maximise points: planning to deposit_R2")
                                     robot.navigate.plan_to("deposit_R2")
-                                else:
+                                elif table["deposit_R1"] == "EMPTY":
                                     print("planning to deposit_R1")
                                     robot.navigate.plan_to("deposit_R1")
+                            else:
+                                state = "RETURN" # only if no closest good depot
 
-                    print("state = TRAVEL")
-                    state = "TRAVEL"
+                        else: # enough time left to do properly
+                            if table["deposit_L2"] == "EMPTY":
+                                print("planning to deposit_L2")
+                                robot.navigate.plan_to("deposit_L2")
+                            else:
+                                print("planning to deposit_L1")
+                                robot.navigate.plan_to("deposit_L1")
+
+                    if polarity == "S":
+                        if robot.navigate.location != "rack_R_low" and time_deliver_up:
+                            if robot.navigate.location == "rack_L_low": # just worth putting in wrong box, and getting back to home
+                                if table["deposit_L2"] == "EMPTY":
+                                    print("maximise points: planning to deposit_L2")
+                                    robot.navigate.plan_to("deposit_L2")
+                                elif table["deposit_L1"] == "EMPTY":
+                                    print("planning to deposit_L1")
+                                    robot.navigate.plan_to("deposit_L1")
+                            else:
+                                state = "RETURN"
+
+                        else: # do properly
+                            if table["deposit_R2"] == "EMPTY":
+                                print("planning to deposit_R2")
+                                robot.navigate.plan_to("deposit_R2")
+                            else:
+                                print("planning to deposit_R1")
+                                robot.navigate.plan_to("deposit_R1")
+
+                print("state = TRAVEL")
+                state = "TRAVEL"
+            elif robot.sensors.at_junction():
+                if bay_count > 0:
+                    bay_count -= 1
+                    # print(f"calling straight, baycount = {bay_count}")
+                    t0 = ticks_ms()
+                    while ((ticks_ms()-t0) < 250): # to get off current junction
+                        robot.lights.amber_flash(ticks_ms())
+                        robot.follower.step(BASE_SPEED)
+                        if (stop_pressed(stop_button) == True):
+                            state = "DONE"
+                            break
+                
             else:
                 robot.follower.step(BASE_SPEED)
                         

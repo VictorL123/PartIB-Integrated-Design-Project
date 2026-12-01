@@ -99,11 +99,11 @@ class LineFollower:
     def turn_on_line(self, direction, state, spin_speed=SPIN_SPEED, reversing=False):
         # Go straight before turn
         # For travel state
-        if state != "SEARCH" and state != "GRAB" and state != "APPROACH PACKAGE" and reversing == True:
+        if state != "SEARCH" and state != "GRAB" and state != "APPROACH_PACKAGE" and reversing == True:
             t0 = ticks_ms()
-            while ((ticks_ms()-t0) < STRAIGHT_BEFORE_TURN-300):
+            while ((ticks_ms()-t0) < STRAIGHT_BEFORE_TURN+50):
                 self.step(BASE_SPEED)
-        elif state != "SEARCH" and state != "GRAB" and state != "APPROACH PACKAGE" and reversing == False:
+        elif state != "SEARCH" and state != "GRAB" and state != "APPROACH_PACKAGE" and reversing == False:
                     t0 = ticks_ms()
                     while ((ticks_ms()-t0) < STRAIGHT_BEFORE_TURN):
                         self.step(BASE_SPEED)
@@ -111,12 +111,11 @@ class LineFollower:
         # For when has a box and travelling to depot
         elif state == "GRAB":
             t0 = ticks_ms()
-            while ((ticks_ms()-t0) < STRAIGHT_BEFORE_TURN):
+            while ((ticks_ms()-t0) < STRAIGHT_BEFORE_TURN+100):
                 self.step(BASE_SPEED)
         elif state == "APPROACH_PACKAGE":
             t0 = ticks_ms()
-            while ((ticks_ms()-t0) < STRAIGHT_BEFORE_BAY + 200):
-                print("GOING FORWARD")
+            while ((ticks_ms()-t0) < STRAIGHT_BEFORE_BAY ):
                 self.step(BASE_SPEED)
         elif state == "SEARCH":
             t0 = ticks_ms()
