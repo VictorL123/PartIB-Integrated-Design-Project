@@ -166,6 +166,7 @@ def run(t_start):
                         # Now we have arrived at the start and want to head up the ramp....
                         robot.navigate.next_move()
                         result = False
+                        robot.drive.stop()
                         while result == False:
                             #Flash LEDs on while in the loop
                             robot.lights.amber_flash(ticks_ms())
@@ -401,7 +402,9 @@ def run(t_start):
             robot.lights.show_polarity(polarity)
             
             sleep_ms(300)
-
+            
+            t0 = ticks_ms()
+            
             while ticks_diff(ticks_ms(), t0) < FORWARD_BEFORE_GRAB:
                 robot.lights.amber_flash(ticks_ms())
                 robot.follower.reverse(EXTRA_SLOW_SPEED)

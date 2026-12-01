@@ -15,7 +15,7 @@ def wait_for_green(timeout_ms=5):
     #Set up the IR sensor and read the contents of the pin
     IR_sensor = ADC(Pin(IR_PIN))
     input_value = IR_sensor.read_u16()
-    robot = Robot()
+
     v_total = 0
 
     #For 20 readings convert to a voltage then sum them 
