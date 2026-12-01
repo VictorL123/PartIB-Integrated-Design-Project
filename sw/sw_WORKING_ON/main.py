@@ -50,7 +50,7 @@ def run(t_start):
             sleep_ms(1000)
             
             # Set the route to Left rack low
-            robot.navigate.plan_to("rack_R_low")
+            robot.navigate.plan_to("rack_L_low")
             state = "TRAVEL"
 
         elif state == "TRAVEL":
@@ -678,7 +678,17 @@ def run(t_start):
             robot.lights.green_off()
             robot.grabber.lower_to_ground()
             robot.grabber.close()
+
+            #When resetting, tell the table that everything has been reset now
+            for i in range(1,5):
+                val = list(table.values())[i]
+                val = "EMPTY"
+            for i in range(5,9):
+                val = list(table.values())[i]
+                val = "UNSEARCHED"            
+
             main()
+
             
         t0 = ticks_ms()
         while ((ticks_ms()-t0) < 5):
