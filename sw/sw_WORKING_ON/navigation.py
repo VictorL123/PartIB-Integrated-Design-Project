@@ -104,7 +104,7 @@ class Route:
 
             elif self.location in ("deposit_R1", "deposit_R2"):
                 if destination == "rack_R_low":
-                    self._plan.extend(["REVERSERIGHTTTURN"])
+                    self._plan.extend(["REVERSERIGHTTURN"])
                 else:
                     self._plan.extend(["REVERSELEFTTURN"])
 
