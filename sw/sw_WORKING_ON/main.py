@@ -139,6 +139,10 @@ def run(t_start):
                         print("calling turn from main")
                         robot.navigate.next_move()
                         robot.follower.turn("LEFT", SPIN_SPEED, polarity="N")
+                        t0 = ticks_ms()
+                        while ticks_diff(ticks_ms(), t0) < 200:
+                            robot.follower.step(BASE_SPEED)
+
 
                     elif robot.navigate.peek_next_move() == "RIGHTTURN":
                         #Turn forward to the right 90 degrees; steps so must be going forward
@@ -155,6 +159,9 @@ def run(t_start):
                         print("calling turn from main")
                         robot.navigate.next_move()
                         robot.follower.turn("RIGHT", SPIN_SPEED, polarity="N")
+                        t0 = ticks_ms()
+                        while ticks_diff(ticks_ms(), t0) < 200:
+                            robot.follower.step(BASE_SPEED)
 
                     elif robot.navigate.peek_next_move() == "ABOUTTURN":
                         #Turn the robot fully around, sleeping it so it doesnt detect any white lines it passes over as it turns
@@ -297,7 +304,7 @@ def run(t_start):
                         robot.follower.reverse(BASE_SPEED)
                         if (stop_pressed(stop_button) == True):
                             state = "DONE"
-                            break                            
+                            break                    
                     print("Reverse finished")
                     if timeup:
                         print("state = RETURN")
@@ -434,10 +441,10 @@ def run(t_start):
             # Get to the first bay
             print("state = TOFIRSTBAY")
             # makeup for when turning, being over the line
-            if bay_count == 1:
+            if bay_count == 1: # get rid of the one it's on
                 bay_count -= 1
             else:
-                bay_count -= 2
+                bay_count -= 2 # get rid of the one it's on and the one it's over
             state = "TOFIRSTBAY"
     
         elif state == "TOFIRSTBAY":
@@ -448,7 +455,7 @@ def run(t_start):
             
             
             if robot.sensors.at_junction():
-                if bay_count > 1:
+                if bay_count > 0:
                     bay_count -= 1
                     print(f"calling straight, baycount = {bay_count}")
                     t0 = ticks_ms()
@@ -461,7 +468,6 @@ def run(t_start):
                 else:
                     # reached last bay
                     print("end of rack")
-                    bay_count -= 1
                     robot.follower.step(BASE_SPEED)
                     t0 = ticks_ms()
                     while ((ticks_ms()-t0) < 250):
