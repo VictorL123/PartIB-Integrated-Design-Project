@@ -67,7 +67,8 @@ class LineSensors:
         # read values
         values = self.read()
         # this may not work for corners that are not t junctions of the robot does not enter on line
-        if (values[0] or values[-1]) and (values[1] and values[2]):
+        # if (values[0] or values[-1]) and (values[1] and values[2]):
+        if (values[0] and values[1]) or (values[2] and values[3]):
             self._junction_count += 1
         else:
             self._junction_count = 0

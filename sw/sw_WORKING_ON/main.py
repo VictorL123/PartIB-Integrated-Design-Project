@@ -40,7 +40,7 @@ def run():
         # distance sensor safety check here? - change state to recover if state is not already grab or approach package
 
         if state == "WAIT_START":
-            """ set all the lights off, choose a navigation scheme, and finally travel begins """
+            """ set all the lights off except amber, choose a navigation scheme, and finally travel begins """
             
             # Ensure all the lights are off at the start
             robot.lights.amber_on()
@@ -677,7 +677,7 @@ def run():
             
         t0 = ticks_ms()
         while ((ticks_ms()-t0) < 5):
-            robot.lights.amber_flash(ticks_ms())
+            #robot.lights.amber_flash(ticks_ms())
             if (stop_pressed(stop_button) == True):
                 state = "DONE"
                 break

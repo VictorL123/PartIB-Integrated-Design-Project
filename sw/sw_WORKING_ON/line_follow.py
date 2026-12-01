@@ -76,7 +76,7 @@ class LineFollower:
             elif direction != "180" and reversing == True:
                 # self.drive(BASE_SPEED, BASE_SPEED)
                 t0 = ticks_ms()
-                while ((ticks_ms()-t0) < STRAIGHT_BEFORE_TURN + 50):
+                while ((ticks_ms()-t0) < STRAIGHT_BEFORE_TURN + 200):
                     pass           # TODO: needs calibrating - value is equivalent of thickness of the line
                 print("after going straight")
             print("turning")
