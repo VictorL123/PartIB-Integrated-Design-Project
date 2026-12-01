@@ -12,11 +12,12 @@ from map import table
 from buttons import start_pressed, stop_pressed
 
 stop_button = Pin(START_BUTTON_PIN, Pin.IN, Pin.PULL_DOWN) 
+t_start = ticks_ms()
 
-def run():
+def run(t_start):
     robot = Robot()
     state = "WAIT_START"
-    t_start = ticks_ms()
+    # t_start = ticks_ms()
     reversing = False # used in linefollow turn to check if it needs to clear the junction before turning or not (if just reversed on, -thickness for forward movement)
     bay_count = 0
     timeup, time_deliver_up = False, False
@@ -400,7 +401,7 @@ def run():
             robot.lights.show_polarity(polarity)
             
             sleep_ms(300)
-            
+
             while ticks_diff(ticks_ms(), t0) < FORWARD_BEFORE_GRAB:
                 robot.lights.amber_flash(ticks_ms())
                 robot.follower.reverse(EXTRA_SLOW_SPEED)
@@ -674,6 +675,7 @@ def run():
             robot.lights.green_off()
             robot.grabber.lower_to_ground()
             robot.grabber.close()
+            main()
             
         t0 = ticks_ms()
         while ((ticks_ms()-t0) < 5):
@@ -692,6 +694,6 @@ def main():
     """Check if button pressed and then if it is pressed begin the running of the pico routes"""
     if start_pressed(stop_button):
         print("Starting")
-        run()
+        run(t_start)
 
 main()
