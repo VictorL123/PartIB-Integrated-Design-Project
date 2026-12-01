@@ -140,7 +140,7 @@ def run(t_start):
                         robot.navigate.next_move()
                         robot.follower.turn("LEFT", SPIN_SPEED, polarity="N")
                         t0 = ticks_ms()
-                        while ticks_diff(ticks_ms(), t0) < 200:
+                        while ticks_diff(ticks_ms(), t0) < 500:
                             robot.follower.step(BASE_SPEED)
 
 
@@ -160,7 +160,9 @@ def run(t_start):
                         robot.navigate.next_move()
                         robot.follower.turn("RIGHT", SPIN_SPEED, polarity="N")
                         t0 = ticks_ms()
-                        while ticks_diff(ticks_ms(), t0) < 200:
+                        
+                        # This makes it not accidentally trigger a junction
+                        while ticks_diff(ticks_ms(), t0) < 500:
                             robot.follower.step(BASE_SPEED)
 
                     elif robot.navigate.peek_next_move() == "ABOUTTURN":
@@ -284,7 +286,11 @@ def run(t_start):
                 
                 # Drive until should detect package
                 t0 = ticks_ms()
-                while ticks_diff(ticks_ms(), t0) < STRAIGHT_TIME_SEARCH:
+                if level == "top":
+                    drive_straight_time = STRAIGHT_TIME_SEARCH_TOP
+                elif level == "low":
+                    drive_straight_time = STRAIGHT_TIME_SEARCH 
+                while ticks_diff(ticks_ms(), t0) < drive_straight_time:
                     robot.lights.amber_flash(ticks_ms())
                     robot.follower.step(BASE_SPEED)
                     if (stop_pressed(stop_button) == True):
