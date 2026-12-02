@@ -83,7 +83,7 @@ class Route:
                         print("try to go up")
                         self._plan.extend(["LEFTTURN"]) # cannot be a half, must wait at lights
                     elif destination in ("rack_R_low", "deposit_R1", "deposit_R2"):
-                        self._plan.extend(["STRAIGHT"], ["STRAIGHT"])
+                        self._plan.extend(["STRAIGHT", "STRAIGHT"])
                         print("right start")
 
                 elif self.lastlocation in ("rack_R_low", "deposit_R1", "deposit_R2"):
@@ -91,7 +91,7 @@ class Route:
                         print("try to go up")
                         self._plan.extend(["RIGHTTURN"]) # cannot be a half, must wait at lights
                     elif destination in ("rack_L_low", "deposit_L1", "deposit_L2"):
-                        self._plan.extend(["STRAIGHT"], ["STRAIGHT"])
+                        self._plan.extend(["STRAIGHT", "STRAIGHT"])
                         print("left start")
                 
                 elif self.lastlocation in ("rack_L_top", "rack_R_top"):

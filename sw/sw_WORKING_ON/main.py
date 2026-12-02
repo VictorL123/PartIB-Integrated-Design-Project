@@ -31,12 +31,13 @@ def run(t_start):
 
         # TODO: Check time to go home
         # If its been 4:35 since start, go home
-        if ticks_diff(ticks_ms(), t_start) > 275000: # if less than 25s left + not mid deliver, just go home
+        if ticks_diff(ticks_ms(), t_start) > 285000: # if less than 15s left + not mid deliver, just go home
+            # actually currently its just after travel
             # currently, this is only checked after making one TRAVEL, after making one SEARCH , after getting to the end of a bay and after delivering
             timeup = True
-        if ticks_diff(ticks_ms(), t_start) > 255000: # if less than 45s left before delivering, try to put in closest depo, or just go home
-            # this checks after getting to end of first bay before delivering
-            time_deliver_up = True
+        # if ticks_diff(ticks_ms(), t_start) > 255000: # if less than 45s left before delivering, try to put in closest depo, or just go home
+        #     # this checks after getting to end of first bay before delivering
+        #     time_deliver_up = True
 
         # distance sensor safety check here? - change state to recover if state is not already grab or approach package
 
@@ -50,7 +51,7 @@ def run(t_start):
             sleep_ms(1000)
             
             # Set the route to Left rack low
-            robot.navigate.plan_to("rack_L_top")
+            robot.navigate.plan_to("rack_L_low")
             state = "TRAVEL"
 
         elif state == "TRAVEL":
@@ -229,8 +230,12 @@ def run(t_start):
                     robot.drive.stop()
 
                     if timeup:
-                        print("state = RETURN")
-                        state = "RETURN"
+                        if robot.navigate.location != ("START" or "deposit_L1" or "deposit_L2" or "deposit_R2" or "deposit_R2"):
+                            t0 = ticks_ms()
+                            while ticks_diff(ticks_ms(), t0) < 1200:
+                                robot.follower.turn("180", SPIN_SPEED)
+                            print("state = RETURN")
+                            state = "RETURN"
 
                     # decide on next state by location
                     elif robot.navigate.location in ("rack_L_low", "rack_R_low", "rack_L_top", "rack_R_top"):
@@ -433,7 +438,7 @@ def run(t_start):
                     break
             
             # Turn back into straight
-            if robot.navigate.location == "rack_L_low":
+            if robot.navigate.location in ("rack_L_low", "rack_R_top"):
                 print("Turning right after bay")
                 robot.follower.step(BASE_SPEED)
                 robot.follower.turn_on_line("RIGHT", state, SPIN_SPEED, reversing=True)
@@ -464,7 +469,7 @@ def run(t_start):
                 print("end of rack")
                 robot.follower.step(BASE_SPEED) # TODO: I'm worried about the robot going so much faster down the ramp: will half spin still work
                 t0 = ticks_ms()
-                while ((ticks_ms()-t0) < 250):
+                while ((ticks_ms()-t0) < 1350): # safety measure: sleep for extra bit longer
                     robot.lights.amber_flash(ticks_ms())
                     robot.follower.step(BASE_SPEED) 
                     if (stop_pressed(stop_button) == True):
@@ -492,9 +497,9 @@ def run(t_start):
                             if planned == False:
                                 # have to use planned variable as some routes (eg from top left rack to top right) are empty
                                 print("error, all racks searched")
-                                table["rack_L_low"], table["rack_L_top"], table["rack_R_low"], table["rack_R_top"] = "UNSEARCHED", "UNSEARCHED", "UNSEARCHED", "UNSEARCHED"
+                                # table["rack_L_low"], table["rack_L_top"], table["rack_R_low"], table["rack_R_top"] = "UNSEARCHED", "UNSEARCHED", "UNSEARCHED", "UNSEARCHED"
                                 table["cycles"] += 1
-                                robot.navigate.plan_to("rack_L_top")
+                                robot.navigate.plan_to("START")
 
                     else: # no time to go get another box, just go back home
                         print("no time to go get another box")
@@ -609,6 +614,7 @@ def run(t_start):
             else:
                 print("SHOULD NOT BE PRINTING THIS")
                 #need to load route for next rack
+                planned = False
                 for i in range(5, 9):
                     # cycle through the first dictionary entries for racks
                     # not looking at where is next closest!!
@@ -622,9 +628,9 @@ def run(t_start):
                 if planned == False: 
                     # have to use planned variable as some routes (eg from top left rack to top right) are empty
                     print("error, all racks searched")
-                    table["rack_L_low"], table["rack_L_top"], table["rack_R_low"], table["rack_R_top"] = "UNSEARCHED"
+                    # table["rack_L_low"], table["rack_L_top"], table["rack_R_low"], table["rack_R_top"] = "UNSEARCHED", "UNSEARCHED", "UNSEARCHED", "UNSEARCHED"
                     table["cycles"] += 1
-                    robot.navigate.plan_to("rack_L_top")
+                    robot.navigate.plan_to("START")
             
                 planned = False
             state = "TRAVEL"
@@ -684,9 +690,11 @@ def run(t_start):
                         # reached last bay
                         print("end of rack")
                         bay_count -= 1
-
-            robot.navigate.plan_to("START")
-            state = "TRAVEL"
+            if robot.navigate.location != "START":
+                robot.navigate.plan_to("START")
+                state = "TRAVEL"
+            else:
+                state = "DONE"
 
         elif state == "DONE":
             #print("State is DONE")
