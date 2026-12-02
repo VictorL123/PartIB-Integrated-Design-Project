@@ -31,7 +31,7 @@ def run(t_start):
 
         # TODO: Check time to go home
         # If its been 4:35 since start, go home
-        if ticks_diff(ticks_ms(), t_start) > 285000: # if less than 15s left + not mid deliver, just go home
+        if ticks_diff(ticks_ms(), t_start) > 280000: # if less than 20s left + not mid deliver, just go home
             # actually currently its just after travel
             # currently, this is only checked after making one TRAVEL, after making one SEARCH , after getting to the end of a bay and after delivering
             timeup = True
@@ -318,8 +318,16 @@ def run(t_start):
                             break                    
                     print("Reverse finished")
                     if timeup:
-                        print("state = RETURN")
-                        state = "RETURN"
+                        robot.follower.step(BASE_SPEED)
+                        robot.follower.turn_on_line(turnin, state, SPIN_SPEED, reversing=True)
+                        # Get to the first bay
+                        print("state = TOFIRSTBAY")
+                        # makeup for when turning, being over the line
+                        if bay_count == 1: # get rid of the one it's on
+                            bay_count -= 1
+                        else:
+                            bay_count -= 2 # get rid of the one it's on and the one it's over
+                        state = "TOFIRSTBAY"
                     if bay_count < 6:
                         # keep going to search next bay
                         print("Turning into next bay")
@@ -478,9 +486,11 @@ def run(t_start):
 
                 if timeup:
                     state = "RETURN"
-                
+                polarity = read_polarity()
                 if polarity == None: # if not holding box
-                    if time_deliver_up == False:
+                    if timeup == True:
+                        pass
+                    elif time_deliver_up == False:
                         #need to load route for next rack
                         for i in range(5, 9):
                             # cycle through the first dictionary entries for racks

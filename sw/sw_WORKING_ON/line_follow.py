@@ -101,7 +101,7 @@ class LineFollower:
         # For travel state
         if state != "SEARCH" and state != "GRAB" and state != "APPROACH_PACKAGE" and reversing == True:
             t0 = ticks_ms()
-            while ((ticks_ms()-t0) < STRAIGHT_BEFORE_TURN+50):
+            while ((ticks_ms()-t0) < STRAIGHT_BEFORE_TURN-300):
                 self.step(BASE_SPEED)
         elif state != "SEARCH" and state != "GRAB" and state != "APPROACH_PACKAGE" and reversing == False:
                     t0 = ticks_ms()
