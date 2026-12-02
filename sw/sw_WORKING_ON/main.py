@@ -191,12 +191,20 @@ def run(t_start):
                         print("calling turn from main")
                         robot.follower.step(BASE_SPEED)
                         robot.follower.turn_on_line("RIGHT", state, SPIN_SPEED, reversing=True)
+                        if robot.navigate.location in ("deposit_L1", "deposit_L2", "deposit_R1", "deposit_R2"):
+                            t0 = ticks_ms()
+                            while ticks_diff(ticks_ms(), t0) < 500:
+                                robot.follower.step(BASE_SPEED)
 
                     elif robot.navigate.peek_next_move() == "REVERSELEFTTURN":
                         robot.navigate.next_move()
                         print("calling turn from main")
                         robot.follower.step(BASE_SPEED)
                         robot.follower.turn_on_line("LEFT", state, SPIN_SPEED, reversing=True)
+                        if robot.navigate.location in ("deposit_L1", "deposit_L2", "deposit_R1", "deposit_R2"):
+                            t0 = ticks_ms()
+                            while ticks_diff(ticks_ms(), t0) < 500:
+                                robot.follower.step(BASE_SPEED)
                         
                     elif robot.navigate.peek_next_move() == "REVERSE":
                         print("reversing!!!")
