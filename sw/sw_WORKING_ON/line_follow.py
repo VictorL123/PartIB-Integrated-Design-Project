@@ -124,7 +124,7 @@ class LineFollower:
         
         # Start a turn
         self.drive.spin(direction,spin_speed)
-        
+
         # Get off line
         if direction == "LEFT":
             t0 = ticks_ms()

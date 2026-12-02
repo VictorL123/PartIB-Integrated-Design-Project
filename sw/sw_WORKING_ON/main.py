@@ -2,6 +2,8 @@
 
 Each state does one job and names the next state. No pin numbers, no maths in here.
 """
+# HANNAH TODO: remove all mentions of timeup except for at end of travel for 2 locations, change the 4 box process so it just goes home.
+
 from utime import ticks_ms, sleep_ms, ticks_diff
 from config import *
 from robot import Robot
@@ -20,7 +22,7 @@ def run(t_start):
     # t_start = ticks_ms()
     reversing = False # used in linefollow turn to check if it needs to clear the junction before turning or not (if just reversed on, -thickness for forward movement)
     bay_count = 0
-    timeup, time_deliver_up = False, False
+    timeup = False
 
     # no_box_in_rack = False # USING CHECK POLARITY INSTEAD?
 
@@ -238,12 +240,17 @@ def run(t_start):
                     robot.drive.stop()
 
                     if timeup:
-                        if robot.navigate.location != ("START" or "deposit_L1" or "deposit_L2" or "deposit_R2" or "deposit_R2"):
+                        if robot.navigate.location in ("rack_L_low", "rack_R_low", "rack_L_top", "rack_R_top"):
                             t0 = ticks_ms()
                             while ticks_diff(ticks_ms(), t0) < 1200:
-                                robot.follower.turn("180", SPIN_SPEED)
+                                robot.follower.step(BASE_SPEED)
+                            robot.follower.turn("180", SPIN_SPEED)
                             print("state = RETURN")
                             state = "RETURN"
+                        elif robot.navigate.location == "START":
+                            state = "DONE"
+                        else: # this will only happen at depos, just deliver and then go home
+                            pass
 
                     # decide on next state by location
                     elif robot.navigate.location in ("rack_L_low", "rack_R_low", "rack_L_top", "rack_R_top"):
@@ -478,66 +485,59 @@ def run(t_start):
             """This gets back to the first bay"""
             elapsed = ticks_diff(ticks_ms(),t_start)
             robot.lights.amber_flash(elapsed)
-
             
             if bay_count == 0:
                 # this will be if agv is ON bay 2 or bay 1 (the line sensors will be over the edge)
                 print("end of rack")
                 robot.follower.step(BASE_SPEED) # TODO: I'm worried about the robot going so much faster down the ramp: will half spin still work
                 t0 = ticks_ms()
-                while ((ticks_ms()-t0) < 1350): # safety measure: sleep for extra bit longer
+                while ((ticks_ms()-t0) < 1750): # safety measure: sleep for extra bit longer
                     robot.lights.amber_flash(ticks_ms())
                     robot.follower.step(BASE_SPEED) 
                     if (stop_pressed(stop_button) == True):
                         state = "DONE"
                         break
 
-                if timeup:
-                    state = "RETURN"
                 polarity = read_polarity()
                 if polarity == None: # if not holding box
-                    if timeup == True:
-                        pass
-                    elif time_deliver_up == False:
-                        #need to load route for next rack
-                        for i in range(5, 9):
-                            # cycle through the first dictionary entries for racks
-                            # not looking at where is next closest!!
-                            val = list(table.values())[i]
-                            planned = False # to reset
-                            if val == "UNSEARCHED":
-                                robot.navigate.plan_to(list(table)[i])
-                                print(f"planning route to {list(table)[i]}")
-                                planned = True # to signal a rack has been chosen and routed to
-                                break
+                    # if timeup == True:
+                    #     state = "RETURN"
+                    #     pass
+                    # else:
+                    for i in range(5, 9):
+                        # cycle through the first dictionary entries for racks
+                        # not looking at where is next closest!!
+                        val = list(table.values())[i]
+                        planned = False # to reset
+                        if val == "UNSEARCHED":
+                            robot.navigate.plan_to(list(table)[i])
+                            print(f"planning route to {list(table)[i]}")
+                            planned = True # to signal a rack has been chosen and routed to
+                            state = "TRAVEL"
+                            break
 
-                            # if here then all racks are recorded as searched
-                            if planned == False:
-                                # have to use planned variable as some routes (eg from top left rack to top right) are empty
-                                print("error, all racks searched")
-                                # table["rack_L_low"], table["rack_L_top"], table["rack_R_low"], table["rack_R_top"] = "UNSEARCHED", "UNSEARCHED", "UNSEARCHED", "UNSEARCHED"
-                                table["cycles"] += 1
-                                robot.navigate.plan_to("START")
-
-                    else: # no time to go get another box, just go back home
-                        print("no time to go get another box")
-                        state = "RETURN"
+                        # if here then all racks are recorded as searched
+                        if planned == False:
+                            # have to use planned variable as some routes (eg from top left rack to top right) are empty
+                            print("all done")
+                            state = "RETURN"
+                    
 
                 else: # so it is carrying a box
                     # assuming there will only be 2 boxes of the same polarity on the table at any time
                     if polarity == "N":
-                        if robot.navigate.location != "rack_L_low" and time_deliver_up: # giving it 45s to deliver and get back
-                            if robot.navigate.location == "rack_R_low": # just worth putting in wrong box, and getting back to home
-                                if table["deposit_R2"] == "EMPTY":
-                                    print("maximise points: planning to deposit_R2")
-                                    robot.navigate.plan_to("deposit_R2")
-                                elif table["deposit_R1"] == "EMPTY":
-                                    print("planning to deposit_R1")
-                                    robot.navigate.plan_to("deposit_R1")
-                            else:
-                                state = "RETURN" # only if no closest good depot
+                        # if robot.navigate.location != "rack_L_low" and time_deliver_up: # giving it 45s to deliver and get back
+                        #     if robot.navigate.location == "rack_R_low": # just worth putting in wrong box, and getting back to home
+                        #         if table["deposit_R2"] == "EMPTY":
+                        #             print("maximise points: planning to deposit_R2")
+                        #             robot.navigate.plan_to("deposit_R2")
+                        #         elif table["deposit_R1"] == "EMPTY":
+                        #             print("planning to deposit_R1")
+                        #             robot.navigate.plan_to("deposit_R1")
+                        #     else:
+                        #         state = "RETURN" # only if no closest good depot
 
-                        else: # enough time left to do properly
+                        #else: # enough time left to do properly
                             if table["deposit_L2"] == "EMPTY":
                                 print("planning to deposit_L2")
                                 robot.navigate.plan_to("deposit_L2")
@@ -546,18 +546,18 @@ def run(t_start):
                                 robot.navigate.plan_to("deposit_L1")
 
                     if polarity == "S":
-                        if robot.navigate.location != "rack_R_low" and time_deliver_up:
-                            if robot.navigate.location == "rack_L_low": # just worth putting in wrong box, and getting back to home
-                                if table["deposit_L2"] == "EMPTY":
-                                    print("maximise points: planning to deposit_L2")
-                                    robot.navigate.plan_to("deposit_L2")
-                                elif table["deposit_L1"] == "EMPTY":
-                                    print("planning to deposit_L1")
-                                    robot.navigate.plan_to("deposit_L1")
-                            else:
-                                state = "RETURN"
+                        # if robot.navigate.location != "rack_R_low" and time_deliver_up:
+                        #     if robot.navigate.location == "rack_L_low": # just worth putting in wrong box, and getting back to home
+                        #         if table["deposit_L2"] == "EMPTY":
+                        #             print("maximise points: planning to deposit_L2")
+                        #             robot.navigate.plan_to("deposit_L2")
+                        #         elif table["deposit_L1"] == "EMPTY":
+                        #             print("planning to deposit_L1")
+                        #             robot.navigate.plan_to("deposit_L1")
+                        #     else:
+                        #         state = "RETURN"
 
-                        else: # do properly
+                        # else: # do properly
                             if table["deposit_R2"] == "EMPTY":
                                 print("planning to deposit_R2")
                                 robot.navigate.plan_to("deposit_R2")
@@ -567,6 +567,8 @@ def run(t_start):
 
                 print("state = TRAVEL")
                 state = "TRAVEL"
+
+            # fix baycount
             elif robot.sensors.at_junction():
                 if bay_count > 0:
                     bay_count -= 1
@@ -626,7 +628,7 @@ def run(t_start):
                     break
 
 
-            if timeup:
+            if timeup: # i think this is fine to keep around
                 state = "RETURN"
 
             else:
@@ -651,7 +653,7 @@ def run(t_start):
                     robot.navigate.plan_to("START")
             
                 planned = False
-            state = "TRAVEL"
+                state = "TRAVEL"
               
         elif state == "RECOVER": 
                 #So we have 3 plans we try in order, then if all else fails a manual reset it is...
@@ -685,7 +687,8 @@ def run(t_start):
       
         elif state == "RETURN": 
             print("RETURNING HOME")
-        
+
+            # THIS SHOULD BE REDUNDANT, will only be called for after delivers and at end of travels
             if bay_count > 0:
                 elapsed = ticks_diff(ticks_ms(),t_start)
                 robot.lights.amber_flash(elapsed)
@@ -708,6 +711,7 @@ def run(t_start):
                         # reached last bay
                         print("end of rack")
                         bay_count -= 1
+            
             if robot.navigate.location != "START":
                 robot.navigate.plan_to("START")
                 state = "TRAVEL"
