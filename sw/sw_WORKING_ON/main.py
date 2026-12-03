@@ -77,7 +77,7 @@ def run(t_start):
                         print("calling straight")
                         robot.follower.step(BASE_SPEED)
                         t0 = ticks_ms()
-                        while ((ticks_ms()-t0) < 250):
+                        while ((ticks_ms()-t0) < 700):
                             robot.lights.amber_flash(ticks_ms())
                             robot.follower.step(BASE_SPEED)
                             if (stop_pressed(stop_button) == True):
@@ -153,7 +153,10 @@ def run(t_start):
                         reversing = False
                         print("calling turn from main")
                         robot.navigate.next_move()
-                        robot.follower.turn_on_line("RIGHT", state, SPIN_SPEED)
+                        if robot.navigate.location in ("deposit_R1", "deposit_R2"):
+                            robot.follower.turn_on_line("RIGHT", state, SPIN_SPEED, at_r_depot = True)
+                        else:
+                            robot.follower.turn_on_line("RIGHT", state, SPIN_SPEED)
 
                     elif robot.navigate.peek_next_move() == "HALFRIGHTTURN":
                         #Turn forward to the right 90 degrees; steps so must be going forward
@@ -202,10 +205,15 @@ def run(t_start):
                         robot.navigate.next_move()
                         print("calling turn from main")
                         robot.follower.step(BASE_SPEED)
-                        robot.follower.turn_on_line("LEFT", state, SPIN_SPEED, reversing=True)
+                        # Specifically for left deposits, sleep for less
+                        if robot.navigate.lastlocation in ("deposit_R1", "deposit_R2"):
+                            robot.follower.turn_on_line("LEFT", state, SPIN_SPEED, reversing=True, exit_r_depot=True)
+                        else:
+                            robot.follower.turn_on_line("LEFT", state, SPIN_SPEED, reversing=True)
+
                         if robot.navigate.location in ("deposit_L1", "deposit_L2", "deposit_R1", "deposit_R2"):
                             t0 = ticks_ms()
-                            while ticks_diff(ticks_ms(), t0) < 500:
+                            while ticks_diff(ticks_ms(), t0) < 700:
                                 robot.follower.step(BASE_SPEED)
                         
                     elif robot.navigate.peek_next_move() == "REVERSE":
