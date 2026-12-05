@@ -96,18 +96,23 @@ class LineFollower:
             self.drive.stop() 
 
 
-    def turn_on_line(self, direction, state, spin_speed=SPIN_SPEED, reversing=False):
+    def turn_on_line(self, direction, state, spin_speed=SPIN_SPEED, reversing=False, exit_r_depot=False, at_r_depot=False):
         # Go straight before turn
         # For travel state
         if state != "SEARCH" and state != "GRAB" and state != "APPROACH_PACKAGE" and reversing == True:
             t0 = ticks_ms()
-            while ((ticks_ms()-t0) < STRAIGHT_BEFORE_TURN+50):
+            while ((ticks_ms()-t0) < STRAIGHT_BEFORE_TURN-100):
                 self.step(BASE_SPEED)
         elif state != "SEARCH" and state != "GRAB" and state != "APPROACH_PACKAGE" and reversing == False:
-                    t0 = ticks_ms()
-                    while ((ticks_ms()-t0) < STRAIGHT_BEFORE_TURN):
-                        self.step(BASE_SPEED)
-                        
+                    if at_r_depot == True:
+                        t0 = ticks_ms()
+                        while ((ticks_ms()-t0) < STRAIGHT_BEFORE_TURN + 100):
+                            self.step(BASE_SPEED)
+                    else:
+                        t0 = ticks_ms()
+                        while ((ticks_ms()-t0) < STRAIGHT_BEFORE_TURN):
+                            self.step(BASE_SPEED)
+                            
         # For when has a box and travelling to depot
         elif state == "GRAB":
             t0 = ticks_ms()
@@ -124,12 +129,16 @@ class LineFollower:
         
         # Start a turn
         self.drive.spin(direction,spin_speed)
-        
+
         # Get off line
-        if direction == "LEFT":
+        if direction == "LEFT" and exit_r_depot == False:
             t0 = ticks_ms()
             while ((ticks_ms()-t0) < BAY_TURN_L_ON_LINE):
                 pass
+        if direction == "LEFT" and exit_r_depot == True:
+                    t0 = ticks_ms()
+                    while ((ticks_ms()-t0) < BAY_TURN_L_ON_LINE-700):
+                        pass
         elif direction == "RIGHT":
             t0 = ticks_ms()
             while ((ticks_ms()-t0) < BAY_TURN_R_ON_LINE):
